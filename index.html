@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAYS Consulting — Финансовая модель</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#0f1b2d;
+    --navy-2:#1b2c45;
+    --blue:#2f6fed;
+    --blue-soft:#e8f0ff;
+    --teal:#16b8a6;
+    --line:#e3e8f0;
+    --txt:#1a2233;
+    --muted:#6b7688;
+    --bg:#f4f6fb;
+    --green:#1f9d57;
+    --red:#d64545;
+    --amber:#e0a106;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+  .wrap{max-width:1320px;margin:0 auto;padding:0 20px 60px}
+
+  /* Header */
+  header{background:var(--navy);color:#fff;padding:18px 0;box-shadow:0 2px 12px rgba(15,27,45,.15);position:sticky;top:0;z-index:50}
+  .hd{max-width:1320px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .mark{width:40px;height:40px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;letter-spacing:.5px}
+  .logo b{font-size:18px;letter-spacing:1px}
+  .logo span{display:block;font-size:11px;color:#9fb0cc;letter-spacing:2px;text-transform:uppercase}
+  .hd-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:8px;font-size:13px;font-weight:600;padding:9px 16px;transition:.15s}
+  .btn-primary{background:var(--blue);color:#fff}
+  .btn-primary:hover{background:#1d59d6}
+  .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+  .btn-ghost:hover{background:rgba(255,255,255,.18)}
+  .btn-light{background:#fff;color:var(--navy);border:1px solid var(--line)}
+  .btn-light:hover{background:#f0f3fa}
+
+  h1{font-size:22px;margin:26px 0 4px}
+  .sub{color:var(--muted);margin-bottom:22px}
+
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 3px rgba(15,27,45,.04)}
+  .card h2{font-size:14px;padding:16px 18px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.6px;color:var(--navy);display:flex;align-items:center;gap:8px}
+  .card h2 .ic{width:7px;height:18px;border-radius:3px;background:var(--blue)}
+  .card-body{padding:16px 18px}
+
+  /* Inputs panel */
+  .panel{position:sticky;top:92px}
+  .grp{margin-bottom:18px}
+  .grp-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:0 0 10px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+  .fld{margin-bottom:11px}
+  .fld label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--txt);margin-bottom:5px}
+  .fld label .hint{color:var(--muted);font-weight:400;cursor:help}
+  .inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fbfcfe}
+  .inp:focus-within{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px var(--blue-soft)}
+  .inp input,.inp select{border:none;outline:none;padding:9px 10px;width:100%;font-size:13.5px;font-family:inherit;background:transparent;color:var(--txt)}
+  .inp .unit{padding:0 11px;color:var(--muted);font-size:12px;background:#eef1f7;align-self:stretch;display:flex;align-items:center;white-space:nowrap}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+  .kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+  .kpi.g::before{background:var(--green)} .kpi.t::before{background:var(--teal)} .kpi.a::before{background:var(--amber)}
+  .kpi .lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .kpi .val{font-size:23px;font-weight:800;margin-top:6px;color:var(--navy)}
+  .kpi .meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+  /* Tabs */
+  .tabs{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:18px;flex-wrap:wrap}
+  .tab{padding:8px 16px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+  .tab.active{background:var(--navy);color:#fff}
+
+  /* Table */
+  .tbl-wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff}
+  thead th{background:var(--navy);color:#fff;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  thead th:first-child{background:var(--navy)}
+  tbody tr:hover td{background:#f7f9fd}
+  tbody tr:hover td:first-child{background:#f7f9fd}
+  .row-strong td{font-weight:700;background:#f0f4fb}
+  .row-strong td:first-child{background:#f0f4fb}
+  .row-total td{font-weight:800;color:var(--navy);border-top:2px solid var(--navy);border-bottom:2px solid var(--navy)}
+  .row-sub td:first-child{padding-left:26px;color:var(--muted)}
+  .neg{color:var(--red)}
+  .pos{color:var(--green)}
+
+  .chart-box{padding:18px;height:340px;position:relative}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:860px){.two-col{grid-template-columns:1fr}}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+  .note{font-size:12px;color:var(--muted);padding:12px 18px;background:#fbfcfe;border-top:1px solid var(--line);line-height:1.6}
+  .badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600}
+  .badge.ok{background:#e6f7ee;color:var(--green)} .badge.bad{background:#fdeaea;color:var(--red)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="logo">
+      <div class="mark">R</div>
+      <div><b>RAYS CONSULTING</b><span>Financial Model</span></div>
+    </div>
+    <div class="hd-actions">
+      <button class="btn-ghost" onclick="loadDemo()">Загрузить пример</button>
+      <button class="btn-ghost" onclick="resetAll()">Сбросить</button>
+      <button class="btn-light" onclick="exportExcel()">⬇ Excel</button>
+      <button class="btn-primary" onclick="window.print()">🖨 Печать / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1 id="modelTitle">Финансовая модель компании</h1>
+  <p class="sub">Введите исходные данные слева — модель пересчитывается автоматически: P&L, денежный поток и оценка стоимости (DCF).</p>
+
+  <div class="grid">
+    <!-- ============ INPUTS ============ -->
+    <div class="panel">
+      <div class="card">
+        <h2><span class="ic"></span>Исходные данные</h2>
+        <div class="card-body">
+
+          <div class="grp">
+            <div class="grp-title">Компания</div>
+            <div class="fld">
+              <label>Название</label>
+              <div class="inp"><input id="i_name" type="text" value="Моя компания" oninput="recalc()"></div>
+            </div>
+            <div class="fld">
+              <label>Валюта</label>
+              <div class="inp"><select id="i_cur" onchange="recalc()">
+                <option value="₸">Тенге (₸)</option>
+                <option value="$">Доллар ($)</option>
+                <option value="€">Евро (€)</option>
+                <option value="₽">Рубль (₽)</option>
+              </select></div>
+            </div>
+            <div class="fld">
+              <label>Горизонт прогноза <span class="hint" title="Число лет в модели">лет</span></label>
+              <div class="inp"><input id="i_years" type="number" min="3" max="10" value="5" oninput="recalc()"><span class="unit">лет</span></div>
+            </div>
+          </div>
+
+          <div class="grp">
+            <div class="grp-title">Выручка</div>
+            <div class="fld">
+              <label>Выручка 1-го года</label>
+              <div class="inp"><input id="i_rev" type="number" value="120000000" oninput="recalc()"><span class="unit" id="u1">₸</span></div>
+            </div>
+            <div class="fld">
+              <label>Рост выручки в год <span class="hint" title="Среднегодовой темп роста">CAGR</span></label>
+              <div class="inp"><input id="i_growth" type="number" value="20" oninput="recalc()"><span class="unit">%</span></div>
+            </div>
+          </div>
+
+          <div class="grp">
+            <div class="grp-title">Затраты</div>
+            <div class="fld">
+              <label>Валовая маржа <span class="hint" title="(Выручка − Себестоимость) / Выручка">%</span></label>
+              <div class="inp"><input id="i_gm" type="number" value="45" oninput="recalc()"><span class="unit">%</span></div>
+            </div>
+            <div class="fld">
+              <label>Операц. расходы (OPEX) от выручки</label>
+              <div class="inp"><input id="i_opex" type="number" value="25" oninput="recalc()"><span class="unit">%</span></div>
+            </div>
+            <div class="fld">
+              <label>Постоянные расходы в год <span class="hint" title="Аренда, ФОТ админ, не зависят от выручки">фикс</span></label>
+              <div class="inp"><input id="i_fixed" type="number" value="8000000" oninput="recalc()"><span class="unit" id="u2">₸</span></div>
+            </div>
+            <div class="fld">
+              <label>Ставка налога на прибыль</label>
+              <div class="inp"><input id="i_tax" type="number" value="20" oninput="recalc()"><span class="unit">%</span></div>
+            </div>
+          </div>
+
+          <div class="grp">
+            <div class="grp-title">Инвестиции и капитал</div>
+            <div class="fld">
+              <label>CapEx (% от выручки) <span class="hint" title="Капитальные вложения">инвест</span></label>
+              <div class="inp"><input id="i_capex" type="number" value="5" oninput="recalc()"><span class="unit">%</span></div>
+            </div>
+            <div class="fld">
+              <label>Амортизация (% от выручки)</label>
+              <div class="inp"><input id="i_dep" type="number" value="3" oninput="recalc()"><span class="unit">%</span></div>
+            </div>
+            <div class="fld">
+              <label>Оборотный капитал (% от выручки) <span class="hint" title="Прирост рабочего капитала под рост">NWC</span></label>
+              <div class="inp"><input id="i_nwc" type="number" value="10" oninput="recalc()"><span class="unit">%</span></div>
+            </div>
+          </div>
+
+          <div class="grp">
+            <div class="grp-title">Оценка стоимости (DCF)</div>
+            <div class="fld">
+              <label>Ставка дисконтирования <span class="hint" title="WACC — стоимость капитала">WACC</span></label>
+              <div class="inp"><input id="i_wacc" type="number" value="18" oninput="recalc()"><span class="unit">%</span></div>
+            </div>
+            <div class="fld">
+              <label>Терминальный рост <span class="hint" title="Долгосрочный рост после прогноза">g</span></label>
+              <div class="inp"><input id="i_tg" type="number" value="3" oninput="recalc()"><span class="unit">%</span></div>
+            </div>
+            <div class="fld">
+              <label>Стартовые инвестиции <span class="hint" title="Для расчёта IRR и окупаемости">вход</span></label>
+              <div class="inp"><input id="i_invest" type="number" value="50000000" oninput="recalc()"><span class="unit" id="u3">₸</span></div>
+            </div>
+          </div>
+
+        </div>
+        <div class="note">💡 Все расчёты выполняются мгновенно в браузере. Данные никуда не отправляются.</div>
+      </div>
+    </div>
+
+    <!-- ============ OUTPUTS ============ -->
+    <div>
+      <!-- KPI -->
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Выручка (посл. год)</div><div class="val" id="k_rev">—</div><div class="meta" id="k_rev_m"></div></div>
+        <div class="kpi t"><div class="lbl">EBITDA (посл. год)</div><div class="val" id="k_ebitda">—</div><div class="meta" id="k_ebitda_m"></div></div>
+        <div class="kpi g"><div class="lbl">Чистая прибыль</div><div class="val" id="k_ni">—</div><div class="meta" id="k_ni_m"></div></div>
+        <div class="kpi a"><div class="lbl">Оценка (NPV)</div><div class="val" id="k_npv">—</div><div class="meta" id="k_npv_m"></div></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <div class="tab active" data-tab="pl" onclick="switchTab('pl')">📊 Отчёт о прибыли (P&L)</div>
+        <div class="tab" data-tab="cf" onclick="switchTab('cf')">💵 Денежный поток</div>
+        <div class="tab" data-tab="val" onclick="switchTab('val')">💎 Оценка (DCF)</div>
+        <div class="tab" data-tab="chart" onclick="switchTab('chart')">📈 Графики</div>
+      </div>
+
+      <!-- P&L -->
+      <div class="card tabpane" id="tab-pl">
+        <h2><span class="ic"></span>Отчёт о прибылях и убытках</h2>
+        <div class="tbl-wrap"><table id="t_pl"></table></div>
+      </div>
+
+      <!-- Cash flow -->
+      <div class="card tabpane hidden" id="tab-cf">
+        <h2><span class="ic"></span>Свободный денежный поток (FCF)</h2>
+        <div class="tbl-wrap"><table id="t_cf"></table></div>
+      </div>
+
+      <!-- Valuation -->
+      <div class="card tabpane hidden" id="tab-val">
+        <h2><span class="ic"></span>Оценка стоимости методом дисконтированных денежных потоков</h2>
+        <div class="card-body">
+          <div class="two-col" style="margin-bottom:18px">
+            <div>
+              <div class="kpi" style="margin-bottom:12px"><div class="lbl">Стоимость бизнеса (Enterprise Value)</div><div class="val" id="v_ev">—</div></div>
+              <div class="kpi g" style="margin-bottom:12px"><div class="lbl">NPV проекта (с учётом инвестиций)</div><div class="val" id="v_npv">—</div></div>
+            </div>
+            <div>
+              <div class="kpi t" style="margin-bottom:12px"><div class="lbl">IRR — внутренняя норма доходности</div><div class="val" id="v_irr">—</div></div>
+              <div class="kpi a" style="margin-bottom:12px"><div class="lbl">Срок окупаемости</div><div class="val" id="v_pb">—</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table id="t_val"></table></div>
+        <div class="note" id="val_verdict"></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="card tabpane hidden" id="tab-chart">
+        <h2><span class="ic"></span>Визуализация</h2>
+        <div class="two-col">
+          <div class="chart-box"><canvas id="ch1"></canvas></div>
+          <div class="chart-box"><canvas id="ch2"></canvas></div>
+        </div>
+        <div class="chart-box" style="height:300px"><canvas id="ch3"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    RAYS Consulting © 2026 · Автоматическая финансовая модель · Расчёты носят ориентировочный характер
+  </footer>
+</div>
+
+<script>
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+let CUR = '₸';
+function fmt(v){
+  if(!isFinite(v)) return '—';
+  const sign = v<0?'-':'';
+  const a = Math.abs(v);
+  let s;
+  if(a>=1e9) s=(a/1e9).toFixed(2)+' млрд';
+  else if(a>=1e6) s=(a/1e6).toFixed(1)+' млн';
+  else if(a>=1e3) s=(a/1e3).toFixed(0)+' тыс';
+  else s=a.toFixed(0);
+  return sign+s+' '+CUR;
+}
+function fmtFull(v){ return (v<0?'-':'')+Math.abs(Math.round(v)).toLocaleString('ru-RU')+' '+CUR; }
+function pct(v){ return (v>=0?'':'')+v.toFixed(1)+'%'; }
+function cell(v,cls=''){ const c = v<0?'neg':''; return `<td class="${cls} ${c}">${fmtFull(v)}</td>`; }
+
+let charts = {};
+
+// ---------- core calc ----------
+function model(){
+  const N = Math.max(3, Math.min(10, Math.round(num('i_years'))));
+  const rev0 = num('i_rev');
+  const g = num('i_growth')/100;
+  const gm = num('i_gm')/100;
+  const opexR = num('i_opex')/100;
+  const fixed = num('i_fixed');
+  const tax = num('i_tax')/100;
+  const capexR = num('i_capex')/100;
+  const depR = num('i_dep')/100;
+  const nwcR = num('i_nwc')/100;
+  const wacc = num('i_wacc')/100;
+  const tg = num('i_tg')/100;
+  const invest = num('i_invest');
+
+  const Y=[];
+  let prevRev = rev0/(1+g); // for year1 NWC change baseline
+  for(let i=0;i<N;i++){
+    const rev = rev0*Math.pow(1+g,i);
+    const cogs = rev*(1-gm);
+    const gross = rev-cogs;
+    const opex = rev*opexR;
+    const ebitda = gross - opex - fixed;
+    const dep = rev*depR;
+    const ebit = ebitda - dep;
+    const taxAmt = Math.max(0,ebit)*tax;
+    const ni = ebit - taxAmt;
+    const capex = rev*capexR;
+    const nwcChange = (rev-prevRev)*nwcR; // investment in working capital
+    const fcf = ebit*(1-tax) + dep - capex - nwcChange; // unlevered FCF
+    Y.push({i:i+1,rev,cogs,gross,opex,fixed,ebitda,dep,ebit,taxAmt,ni,capex,nwcChange,fcf,
+            gmPct:gross/rev*100, ebitdaPct:ebitda/rev*100, niPct:ni/rev*100});
+    prevRev = rev;
+  }
+
+  // DCF
+  let pvSum=0; const pvs=[];
+  Y.forEach(y=>{ const pv=y.fcf/Math.pow(1+wacc,y.i); pvs.push(pv); pvSum+=pv; });
+  const lastFcf = Y[Y.length-1].fcf;
+  let terminal = 0;
+  if(wacc>tg) terminal = lastFcf*(1+tg)/(wacc-tg);
+  const pvTerminal = terminal/Math.pow(1+wacc,N);
+  const ev = pvSum + pvTerminal;
+  const npv = ev - invest;
+
+  // IRR on (-invest, fcf1..fcfN + terminal at end)
+  const flows=[-invest, ...Y.map((y,idx)=> idx===N-1 ? y.fcf+terminal : y.fcf)];
+  const irr = calcIRR(flows);
+
+  // payback (discounted cumulative on FCF)
+  let cum=-invest, pb=null;
+  for(let i=0;i<N;i++){ const before=cum; cum+=pvs[i]; if(pb===null && cum>=0){ pb=i + (-before)/pvs[i]; } }
+
+  return {N,Y,pvs,pvSum,terminal,pvTerminal,ev,npv,irr,pb,invest,wacc,tg};
+}
+
+function calcIRR(flows){
+  let lo=-0.9, hi=10;
+  const npvAt=r=>flows.reduce((s,f,i)=>s+f/Math.pow(1+r,i),0);
+  if(npvAt(lo)*npvAt(hi)>0) return NaN;
+  for(let k=0;k<200;k++){ const m=(lo+hi)/2; (npvAt(m)>0)?lo=m:hi=m; }
+  return (lo+hi)/2;
+}
+
+// ---------- render ----------
+function recalc(){
+  CUR = $('i_cur').value;
+  ['u1','u2','u3'].forEach(u=>$(u).textContent=CUR);
+  $('modelTitle').textContent = 'Финансовая модель — '+($('i_name').value||'компания');
+  const m = model();
+  const last = m.Y[m.Y.length-1];
+
+  // KPI
+  $('k_rev').textContent=fmt(last.rev);
+  $('k_rev_m').textContent='год '+m.N+' · рост '+pct((Math.pow(last.rev/m.Y[0].rev,1/(m.N-1))-1)*100)+'/год';
+  $('k_ebitda').textContent=fmt(last.ebitda);
+  $('k_ebitda_m').textContent='маржа '+pct(last.ebitdaPct);
+  $('k_ni').textContent=fmt(last.ni);
+  $('k_ni_m').textContent='рентабельность '+pct(last.niPct);
+  $('k_npv').textContent=fmt(m.npv);
+  $('k_npv_m').textContent = (m.npv>=0?'✅ проект окупается':'⚠️ NPV отрицательный');
+
+  // P&L table
+  const yh = m.Y.map(y=>`<th>Год ${y.i}</th>`).join('');
+  const r=(label,key,cls='',sub=false)=>`<tr class="${cls} ${sub?'row-sub':''}"><td>${label}</td>${m.Y.map(y=>cell(y[key])).join('')}</tr>`;
+  $('t_pl').innerHTML = `<thead><tr><th>Показатель</th>${yh}</tr></thead><tbody>
+    ${r('Выручка','rev','row-strong')}
+    ${r('Себестоимость','cogs','','sub')}
+    ${r('Валовая прибыль','gross','row-strong')}
+    ${r('Операц. расходы (OPEX)','opex','','sub')}
+    ${r('Постоянные расходы','fixed','','sub')}
+    ${r('EBITDA','ebitda','row-strong')}
+    ${r('Амортизация','dep','','sub')}
+    ${r('EBIT (операц. прибыль)','ebit')}
+    ${r('Налог на прибыль','taxAmt','','sub')}
+    ${r('Чистая прибыль','ni','row-total')}
+    <tr class="row-sub"><td>Валовая маржа</td>${m.Y.map(y=>`<td>${pct(y.gmPct)}</td>`).join('')}</tr>
+    <tr class="row-sub"><td>EBITDA маржа</td>${m.Y.map(y=>`<td>${pct(y.ebitdaPct)}</td>`).join('')}</tr>
+    <tr class="row-sub"><td>Чистая маржа</td>${m.Y.map(y=>`<td>${pct(y.niPct)}</td>`).join('')}</tr>
+  </tbody>`;
+
+  // Cash flow table
+  $('t_cf').innerHTML = `<thead><tr><th>Показатель</th>${yh}</tr></thead><tbody>
+    ${r('EBIT','ebit','row-strong')}
+    ${r('Налог на EBIT','taxAmt','','sub')}
+    ${r('+ Амортизация','dep','','sub')}
+    ${r('− CapEx (инвестиции)','capex','','sub')}
+    ${r('− Прирост оборот. капитала','nwcChange','','sub')}
+    ${r('Свободный ден. поток (FCF)','fcf','row-total')}
+    <tr class="row-sub"><td>Дисконт. FCF (PV)</td>${m.pvs.map(p=>cell(p)).join('')}</tr>
+  </tbody>`;
+
+  // Valuation
+  $('v_ev').textContent=fmt(m.ev);
+  $('v_npv').textContent=fmt(m.npv);
+  $('v_irr').textContent = isFinite(m.irr)&&!isNaN(m.irr)? (m.irr*100).toFixed(1)+'%' : 'н/д';
+  $('v_pb').textContent = m.pb!=null ? m.pb.toFixed(1)+' лет' : '> '+m.N+' лет';
+
+  $('t_val').innerHTML = `<thead><tr><th>Компонент</th>${yh}<th>Терминал</th></tr></thead><tbody>
+    <tr class="row-strong"><td>Свободный ден. поток</td>${m.Y.map(y=>cell(y.fcf)).join('')}<td>${fmtFull(m.terminal)}</td></tr>
+    <tr><td>Коэф. дисконтирования</td>${m.Y.map(y=>`<td>${(1/Math.pow(1+m.wacc,y.i)).toFixed(3)}</td>`).join('')}<td>${(1/Math.pow(1+m.wacc,m.N)).toFixed(3)}</td></tr>
+    <tr class="row-total"><td>Приведённая стоимость (PV)</td>${m.pvs.map(p=>cell(p)).join('')}<td>${fmtFull(m.pvTerminal)}</td></tr>
+  </tbody>`;
+
+  const verdict = m.npv>=0
+    ? `<b class="badge ok">Проект привлекателен</b> &nbsp; NPV = ${fmtFull(m.npv)} > 0, IRR (${isFinite(m.irr)?(m.irr*100).toFixed(1)+'%':'н/д'}) ${isFinite(m.irr)&&m.irr>m.wacc?'выше':'ниже'} ставки дисконтирования (${(m.wacc*100).toFixed(0)}%). Стоимость бизнеса ≈ ${fmtFull(m.ev)}.`
+    : `<b class="badge bad">Требует доработки</b> &nbsp; NPV = ${fmtFull(m.npv)} < 0 — при текущих допущениях проект не окупает стоимость капитала. Пересмотрите рост выручки, маржу или объём стартовых инвестиций.`;
+  $('val_verdict').innerHTML = verdict;
+
+  drawCharts(m);
+}
+
+function drawCharts(m){
+  if(typeof Chart==='undefined') return;
+  const labels = m.Y.map(y=>'Год '+y.i);
+  const opt = (title)=>({responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:title,font:{size:14,weight:'bold'},color:'#0f1b2d'},legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},scales:{y:{ticks:{callback:v=>fmt(v)}}}});
+  const mk=(id,cfg)=>{ if(charts[id])charts[id].destroy(); charts[id]=new Chart($(id),cfg); };
+
+  mk('ch1',{type:'bar',data:{labels,datasets:[
+    {label:'Выручка',data:m.Y.map(y=>y.rev),backgroundColor:'#2f6fed'},
+    {label:'EBITDA',data:m.Y.map(y=>y.ebitda),backgroundColor:'#16b8a6'}
+  ]},options:opt('Выручка и EBITDA')});
+
+  mk('ch2',{type:'line',data:{labels,datasets:[
+    {label:'Валовая маржа',data:m.Y.map(y=>y.gmPct),borderColor:'#2f6fed',tension:.3,fill:false},
+    {label:'EBITDA маржа',data:m.Y.map(y=>y.ebitdaPct),borderColor:'#16b8a6',tension:.3,fill:false},
+    {label:'Чистая маржа',data:m.Y.map(y=>y.niPct),borderColor:'#e0a106',tension:.3,fill:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:'Динамика маржинальности (%)',font:{size:14,weight:'bold'},color:'#0f1b2d'},legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},scales:{y:{ticks:{callback:v=>v+'%'}}}}});
+
+  let cum=-m.invest; const cumData=m.pvs.map(p=>{cum+=p;return cum;});
+  mk('ch3',{type:'bar',data:{labels,datasets:[
+    {type:'bar',label:'Дисконт. FCF',data:m.pvs,backgroundColor:'#2f6fed'},
+    {type:'line',label:'Накопленный NPV',data:cumData,borderColor:'#d64545',backgroundColor:'rgba(214,69,69,.1)',tension:.2,fill:true}
+  ]},options:opt('Окупаемость: дисконтированный денежный поток')});
+}
+
+// ---------- tabs ----------
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));
+  document.querySelectorAll('.tabpane').forEach(p=>p.classList.add('hidden'));
+  $('tab-'+t).classList.remove('hidden');
+  if(t==='chart') recalc();
+}
+
+// ---------- demo / reset ----------
+function loadDemo(){
+  const d={i_name:'Сеть кофеен «Aroma»',i_cur:'₸',i_years:5,i_rev:240000000,i_growth:25,i_gm:62,i_opex:28,i_fixed:18000000,i_tax:20,i_capex:6,i_dep:4,i_nwc:8,i_wacc:17,i_tg:3,i_invest:90000000};
+  for(const k in d){ $(k).value=d[k]; }
+  recalc();
+}
+function resetAll(){
+  const d={i_name:'Моя компания',i_cur:'₸',i_years:5,i_rev:120000000,i_growth:20,i_gm:45,i_opex:25,i_fixed:8000000,i_tax:20,i_capex:5,i_dep:3,i_nwc:10,i_wacc:18,i_tg:3,i_invest:50000000};
+  for(const k in d){ $(k).value=d[k]; }
+  recalc();
+}
+
+// ---------- export ----------
+function exportExcel(){
+  const m=model();
+  let html='<table border="1">';
+  const head='<tr><th>Показатель</th>'+m.Y.map(y=>'<th>Год '+y.i+'</th>').join('')+'</tr>';
+  const row=(l,f)=>'<tr><td>'+l+'</td>'+m.Y.map(y=>'<td>'+Math.round(y[f])+'</td>').join('')+'</tr>';
+  html+='<tr><th colspan="'+(m.N+1)+'">'+($('i_name').value)+' — Финансовая модель (RAYS Consulting)</th></tr>';
+  html+=head;
+  [['Выручка','rev'],['Себестоимость','cogs'],['Валовая прибыль','gross'],['OPEX','opex'],['Постоянные расходы','fixed'],['EBITDA','ebitda'],['Амортизация','dep'],['EBIT','ebit'],['Налог','taxAmt'],['Чистая прибыль','ni'],['CapEx','capex'],['Прирост ОК','nwcChange'],['FCF','fcf']].forEach(([l,f])=>html+=row(l,f));
+  html+='<tr><td>Дисконт. FCF</td>'+m.pvs.map(p=>'<td>'+Math.round(p)+'</td>').join('')+'</tr>';
+  html+='</table><table border="1"><tr><th>Итоги оценки</th><th>Значение</th></tr>';
+  html+='<tr><td>Стоимость бизнеса (EV)</td><td>'+Math.round(m.ev)+'</td></tr>';
+  html+='<tr><td>NPV</td><td>'+Math.round(m.npv)+'</td></tr>';
+  html+='<tr><td>IRR</td><td>'+(isFinite(m.irr)?(m.irr*100).toFixed(1)+'%':'н/д')+'</td></tr>';
+  html+='<tr><td>Окупаемость, лет</td><td>'+(m.pb!=null?m.pb.toFixed(1):'>'+m.N)+'</td></tr></table>';
+  const blob=new Blob(['﻿<html><head><meta charset="utf-8"></head><body>'+html+'</body></html>'],{type:'application/vnd.ms-excel'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=($('i_name').value||'finmodel')+'_RAYS.xls';
+  a.click();
+}
+
+// init
+recalc();
+</script>
+</body>
+</html>
